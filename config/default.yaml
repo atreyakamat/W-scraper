@@ -1,0 +1,104 @@
+crawler:
+  target_domain: example.com
+  start_urls:
+    - "https://example.com/"
+  allowed_file_types:
+    - html
+    - pdf
+    - xls
+    - xlsx
+    - csv
+    - jpg
+    - png
+  blocked_paths: []
+  max_depth: 2
+  concurrency: 2
+  politeness_delay: 1.0
+  user_agent: "W-ScraperBot/0.1 (+mailto:contact@example.com)"
+  contact_email: "contact@example.com"
+  obey_robots_txt: true
+  include_subdomains: false
+  headless_enabled: false
+  rate_limit:
+    requests_per_second: 1.0
+    burst: 2
+  retries:
+    max_attempts: 3
+    backoff_factor: 1.0
+    retry_statuses: [429, 500, 502, 503, 504]
+  authentication:
+    method: none
+  consent:
+    consent_doc_url: null
+    consent_doc_path: null
+
+database:
+  dsn: "postgresql+asyncpg://scraper:scraper@postgres:5432/w_scraper"
+  echo: false
+
+object_store:
+  bucket: "local:./data/output"
+  region: null
+  endpoint_url: null
+  access_key_id: null
+  secret_access_key: null
+
+monitoring:
+  metrics_host: "0.0.0.0"
+  metrics_port: 9000
+  slack_webhook: null
+  email_recipients: []
+  error_threshold_403: 5
+  error_threshold_429: 5
+  smtp_host: null
+  smtp_port: 587
+  smtp_username: null
+  smtp_password: null
+  smtp_sender: null
+
+security:
+  sandbox_work_dir: "./sandbox"
+  enable_malware_scan: false
+  malware_scan_command: null
+
+export:
+  output_dir: "./exports"
+  manifest_filename: "manifest.json"
+
+extraction:
+  html:
+    title_selectors:
+      - css: "title"
+      - css: "meta[property='og:title']"
+        attr: "content"
+    company_name_selectors:
+      - css: "meta[property='og:site_name']"
+        attr: "content"
+      - css: "meta[name='organization']"
+        attr: "content"
+      - css: ".company-name"
+      - css: "[itemprop='name']"
+    contact_selectors:
+      - css: "a[href^='mailto:']"
+        attr: "href"
+      - css: "a[href^='tel:']"
+        attr: "href"
+      - css: ".contact"
+    address_selectors:
+      - css: "address"
+      - css: "[itemprop='address']"
+  pdf:
+    backend: "pdfminer"
+    max_pages: null
+  excel:
+    normalize_dates: true
+    include_index: false
+  entity:
+    enabled: true
+    patterns:
+      - type: "email"
+        pattern: "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}"
+      - type: "phone"
+        pattern: "\\+?\\d[\\d\\s().-]{7,}\\d"
+      - type: "company"
+        pattern: "[A-Z][A-Za-z0-9&'\\-,. ]{3,}"
